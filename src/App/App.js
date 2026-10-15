@@ -8,7 +8,7 @@ const { default: themes } = require('stremio/themes');
 const { useCore } = require('stremio/core');
 const { Routes, useGoBack } = require('stremio-router');
 const { Chromecast, ServicesProvider, GamepadProvider } = require('stremio/services');
-const { FullscreenProvider, ToastProvider, TooltipProvider, ShortcutsProvider, DiscordProvider, CONSTANTS, useBinaryState, useProfile, withCoreSuspender, usePlatform } = require('stremio/common');
+const { FullscreenProvider, ToastProvider, TooltipProvider, ShortcutsProvider, DiscordProvider, DownloadsProvider, CONSTANTS, useBinaryState, useProfile, withCoreSuspender, usePlatform } = require('stremio/common');
 const SearchParamsHandler = require('./SearchParamsHandler');
 const DeepLinkHandler = require('./DeepLinkHandler');
 const { default: ShellOpenHandler } = require('./ShellOpenHandler');
@@ -189,19 +189,21 @@ const App = () => {
                         <ShortcutsProvider onShortcut={onShortcut}>
                             <FullscreenProvider>
                                 <DiscordProvider>
-                                    {
-                                        shortcutModalOpen && <ShortcutsModal onClose={closeShortcutsModal}/>
-                                    }
-                                    {
-                                        gamepadModalOpen && <GamepadModal onClose={closeGamepadModal}/>
-                                    }
-                                    <SearchParamsHandler />
-                                    <DeepLinkHandler />
-                                    <ShellOpenHandler />
-                                    <UpdaterBanner className={styles['updater-banner-container']} />
-                                    <ProfileSessionGate>
-                                        <ProtectedRoutes />
-                                    </ProfileSessionGate>
+                                    <DownloadsProvider>
+                                        {
+                                            shortcutModalOpen && <ShortcutsModal onClose={closeShortcutsModal}/>
+                                        }
+                                        {
+                                            gamepadModalOpen && <GamepadModal onClose={closeGamepadModal}/>
+                                        }
+                                        <SearchParamsHandler />
+                                        <DeepLinkHandler />
+                                        <ShellOpenHandler />
+                                        <UpdaterBanner className={styles['updater-banner-container']} />
+                                        <ProfileSessionGate>
+                                            <ProtectedRoutes />
+                                        </ProfileSessionGate>
+                                    </DownloadsProvider>
                                 </DiscordProvider>
                             </FullscreenProvider>
                         </ShortcutsProvider>

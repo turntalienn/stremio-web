@@ -6,6 +6,7 @@ const Discover = require('./Discover');
 const Library = require('./Library');
 const Calendar = require('./Calendar').default;
 const { default: Details } = require('./Details');
+const { default: OfflineDownloads } = require('./OfflineDownloads');
 const NotFound = require('./NotFound');
 const Search = require('./Search');
 const { default: Settings } = require('./Settings');
@@ -22,6 +23,7 @@ module.exports = {
     Library,
     Calendar,
     Details,
+    OfflineDownloads,
     NotFound,
     Search,
     Settings,

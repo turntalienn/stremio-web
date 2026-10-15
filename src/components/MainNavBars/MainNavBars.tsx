@@ -6,7 +6,10 @@ import { useRouteActive } from 'stremio/common/useRouteFocused';
 import { VerticalNavBar, HorizontalNavBar } from 'stremio/components/NavBar';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { useContentGamepadNavigation, useVerticalNavGamepadNavigation } from 'stremio/services/GamepadNavigation';
+import { useDownloads } from 'stremio/common/Downloads';
 import styles from './MainNavBars.less';
+
+const DOWNLOADS_TAB = { id: 'offline-downloads', label: 'DOWNLOADS', icon: 'download', href: '/offline-downloads' } as const;
 
 type Props = {
     className: string,
@@ -38,13 +41,15 @@ const MainNavBars = memo(({ className, route, query, children, backButton = fals
     const routeActive = useRouteActive();
     const navRef = React.useRef<HTMLElement | null>(null);
     const contentRef = React.useRef(null);
+    const downloads = useDownloads();
 
     const tabs = useMemo(() => {
         if (children) {
             lastShowAddonsTab = !(profilesAvailable && canManageAddons === false);
         }
-        return lastShowAddonsTab ? TABS_WITH_ADDONS : TABS_WITHOUT_ADDONS;
-    }, [profilesAvailable, canManageAddons, children]);
+        const base: readonly { id: string, label: string, icon: string, href: string }[] = lastShowAddonsTab ? TABS_WITH_ADDONS : TABS_WITHOUT_ADDONS;
+        return downloads.available ? [...base.slice(0, 4), DOWNLOADS_TAB, ...base.slice(4)] : base;
+    }, [profilesAvailable, canManageAddons, children, downloads.available]);
 
     const navRoute = route === 'continue_watching' ? 'library' : (route ?? '');
     useContentGamepadNavigation(contentRef, navRoute);

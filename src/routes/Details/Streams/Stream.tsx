@@ -12,6 +12,7 @@ import useToast from 'stremio/common/Toast/useToast';
 import ensureVideoDownloadUrl from 'stremio/common/ensureVideoDownloadUrl';
 import { useCore } from 'stremio/core';
 import useRowMenu from 'stremio/common/useRowMenu';
+import { useDownloads, createDownloadRequest, getDownloadId, type EpisodeInfo } from 'stremio/common/Downloads';
 import useStreamPlay from './useStreamPlay';
 import styles from './Stream.less';
 
@@ -26,6 +27,7 @@ type Props = {
     videoReleased?: string | null,
     canMarkWatched?: boolean,
     card?: boolean,
+    downloadInfo?: EpisodeInfo | null,
     onPlay?: (stream: Stream) => void,
 };
 
@@ -43,7 +45,7 @@ const COPY_MESSAGES: Record<CopyKind, { success: string, error: string }> = {
 
 const renderThumbnailFallback = () => <Icon className={styles['thumbnail-fallback']} name={'ic_broken_link'} />;
 
-const Stream = ({ className, stream, playerType, downloadsEnabled, streamingServer, addonName, videoId, videoReleased, canMarkWatched, card, onPlay }: Props) => {
+const Stream = ({ className, stream, playerType, downloadsEnabled, streamingServer, addonName, videoId, videoReleased, canMarkWatched, card, downloadInfo = null, onPlay }: Props) => {
     const { t } = useTranslation();
     const toast = useToast();
     const core = useCore();
@@ -61,6 +63,25 @@ const Stream = ({ className, stream, playerType, downloadsEnabled, streamingServ
             streamingServer.selected?.transportUrl,
         ]);
     }, [externalPlayer?.download, streamingServer.baseUrl, streamingServer.remoteUrl, streamingServer.selected?.transportUrl]);
+
+    const offlineDownloads = useDownloads();
+    const offlineDownloadUrl = externalPlayer?.download ?? externalPlayer?.streaming ?? null;
+    const canDownloadOffline = offlineDownloads.available && !card && downloadInfo !== null && typeof offlineDownloadUrl === 'string';
+    const onDownloadForOffline = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        closeMenu();
+        if (!canDownloadOffline || downloadInfo === null || offlineDownloadUrl === null) {
+            return;
+        }
+
+        if (offlineDownloads.get(getDownloadId(downloadInfo))?.state === 'completed') {
+            toast.show({ type: 'info', title: t('DOWNLOADS_ALREADY_DOWNLOADED'), timeout: 4000 });
+            return;
+        }
+
+        offlineDownloads.start(createDownloadRequest(offlineDownloadUrl, downloadInfo, stream.deepLinks?.player ?? null));
+        toast.show({ type: 'success', title: t('DOWNLOADS_STARTED'), timeout: 4000 });
+    }, [canDownloadOffline, downloadInfo, offlineDownloadUrl, offlineDownloads.get, offlineDownloads.start, stream.deepLinks, closeMenu, toast, t]);
 
     const onClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
         if (!(event.nativeEvent as Event & { togglePopupPrevented?: boolean }).togglePopupPrevented) {
@@ -195,6 +216,15 @@ const Stream = ({ className, stream, playerType, downloadsEnabled, streamingServ
                     null
             }
             {
+                canDownloadOffline ?
+                    <Button className={styles['menu-option']} title={t('DOWNLOADS_DOWNLOAD_FOR_OFFLINE')} onClick={onDownloadForOffline}>
+                        <Icon className={styles['menu-icon']} name={'download'} />
+                        <div className={styles['menu-label']}>{t('DOWNLOADS_DOWNLOAD_FOR_OFFLINE')}</div>
+                    </Button>
+                    :
+                    null
+            }
+            {
                 !card && downloadsEnabled && downloadLink && streamingServer.ipcKey !== null ?
                     <Button className={styles['menu-option']} title={t('CTX_DOWNLOAD_VIDEO')} onClick={onDownload}>
                         <Icon className={styles['menu-icon']} name={'download'} />
@@ -213,7 +243,7 @@ const Stream = ({ className, stream, playerType, downloadsEnabled, streamingServ
                     null
             }
         </div>
-    ), [menuProps, stream.description, href, target, download, onMenuPlay, externalPlayer, onCopy, card, downloadsEnabled, downloadLink, streamingServer.ipcKey, onDownload, t]);
+    ), [menuProps, stream.description, href, target, download, onMenuPlay, externalPlayer, onCopy, card, downloadsEnabled, downloadLink, streamingServer.ipcKey, onDownload, canDownloadOffline, onDownloadForOffline, t]);
 
     return (
         <Popup

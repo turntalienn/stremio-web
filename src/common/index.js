@@ -7,6 +7,7 @@ const { ToastProvider, useToast } = require('./Toast');
 const { TooltipProvider, Tooltip } = require('./Tooltips');
 const { ShortcutsProvider, useShortcuts, useShortcut, getKeyboardShortcutKey, getKeyboardShortcutKeys } = require('./Shortcuts');
 const { DiscordProvider, useDiscord, EMPTY_DISCORD_TIMESTAMPS, getPlaybackDiscordActivity } = require('./Discord');
+const { DownloadsProvider, useDownloads, getDownloadId, createDownloadRequest, getFileUrl, getOfflinePlayerPath } = require('./Downloads');
 const CONSTANTS = require('./CONSTANTS');
 const { withCoreSuspender, useCoreSuspender } = require('./CoreSuspender');
 const getVisibleChildrenRange = require('./getVisibleChildrenRange');
@@ -57,6 +58,12 @@ module.exports = {
     useDiscord,
     EMPTY_DISCORD_TIMESTAMPS,
     getPlaybackDiscordActivity,
+    DownloadsProvider,
+    useDownloads,
+    getDownloadId,
+    createDownloadRequest,
+    getFileUrl,
+    getOfflinePlayerPath,
     CONSTANTS,
     withCoreSuspender,
     useCoreSuspender,

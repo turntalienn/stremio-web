@@ -169,6 +169,22 @@ const Details = () => {
             :
             null;
     }, [metaItem, streamPath]);
+    const downloadInfo = useMemo(() => {
+        if (metaItem === null || streamPath === null) {
+            return null;
+        }
+
+        return {
+            type: metaItem.type,
+            metaId: metaItem.id,
+            videoId: streamPath.id,
+            name: metaItem.name,
+            poster: metaItem.poster ?? null,
+            season: video?.season ?? null,
+            episode: video?.episode ?? null,
+            episodeTitle: video?.title || null,
+        };
+    }, [metaItem, streamPath, video]);
     const live = useLiveChannel(type, details, metaItem, profile.addons);
     const canMarkWatched = video !== null && details.libraryItem?.state.video_id === video.id && details.libraryItem.state.duration > 0;
     const [season, setSeason] = useSeason();
@@ -274,6 +290,7 @@ const Details = () => {
                             video={video}
                             type={streamPath.type}
                             canMarkWatched={canMarkWatched}
+                            downloadInfo={downloadInfo}
                             onEpisodeSearch={onEpisodeSearch}
                         />
                         :

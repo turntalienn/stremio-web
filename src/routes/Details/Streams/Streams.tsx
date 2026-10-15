@@ -20,6 +20,7 @@ import EpisodePicker from '../EpisodePicker';
 import OfflineNotice from './OfflineNotice';
 import Stream from './Stream';
 import useStreamsByAddon from './useStreamsByAddon';
+import type { EpisodeInfo } from 'stremio/common/Downloads';
 import styles from './Streams.less';
 
 type Props = {
@@ -27,6 +28,7 @@ type Props = {
     video: Video | null,
     type: string,
     canMarkWatched: boolean,
+    downloadInfo?: EpisodeInfo | null,
     title?: string,
     onBack?: () => void,
     onEpisodeSearch?: (season: number, episode: number) => void,
@@ -39,9 +41,10 @@ type ReadyStreamsProps = {
     downloadsEnabled: boolean,
     video: Video | null,
     canMarkWatched: boolean,
+    downloadInfo: EpisodeInfo | null,
 };
 
-const ReadyStreams = ({ groups, showAddonName, playerType, downloadsEnabled, video, canMarkWatched }: ReadyStreamsProps) => {
+const ReadyStreams = ({ groups, showAddonName, playerType, downloadsEnabled, video, canMarkWatched, downloadInfo }: ReadyStreamsProps) => {
     const streamingServer = useStreamingServer();
     return (
         <React.Fragment>
@@ -66,6 +69,7 @@ const ReadyStreams = ({ groups, showAddonName, playerType, downloadsEnabled, vid
                                     videoId={video?.id}
                                     videoReleased={video?.released}
                                     canMarkWatched={canMarkWatched}
+                                    downloadInfo={downloadInfo}
                                 />
                             ))
                         }
@@ -78,7 +82,7 @@ const ReadyStreams = ({ groups, showAddonName, playerType, downloadsEnabled, vid
 
 const ALL_ADDONS_KEY = 'ALL';
 
-const Streams = ({ streams, video, type, canMarkWatched, title, onBack, onEpisodeSearch }: Props) => {
+const Streams = ({ streams, video, type, canMarkWatched, downloadInfo = null, title, onBack, onEpisodeSearch }: Props) => {
     const { t } = useTranslation();
     const profile = useProfile();
     const isTouch = useMediaQuery('(hover: none) and (pointer: coarse)');
@@ -223,6 +227,7 @@ const Streams = ({ streams, video, type, canMarkWatched, title, onBack, onEpisod
                                     downloadsEnabled={profile.features.downloads}
                                     video={video}
                                     canMarkWatched={canMarkWatched}
+                                    downloadInfo={type === 'tv' ? null : downloadInfo}
                                 />
                                 {installAddons}
                             </div>

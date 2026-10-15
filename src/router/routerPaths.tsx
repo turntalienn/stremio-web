@@ -30,6 +30,12 @@ export default [
         element: <routes.Calendar />,
     },
     {
+        id: 'offline-downloads',
+        path: '/offline-downloads',
+        view: 1,
+        element: <routes.OfflineDownloads />,
+    },
+    {
         id: 'continue_watching',
         path: '/continuewatching/:type?',
         view: 1,
