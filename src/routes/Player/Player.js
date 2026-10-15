@@ -30,12 +30,14 @@ const { default: AudioMenu } = require('./AudioMenu');
 const SpeedMenu = require('./SpeedMenu');
 const { default: SideDrawerButton } = require('./SideDrawerButton');
 const { default: SideDrawer } = require('./SideDrawer');
+const { default: SkipIntroButton } = require('./SkipIntroButton');
 const usePlayer = require('./usePlayer');
 const { default: usePlayOnDevice } = require('./usePlayOnDevice');
 const { default: useCastDevice } = require('./useCastDevice');
 const { default: useKeyboardSeek } = require('./useKeyboardSeek');
 const { default: usePlaybackSpeedHold } = require('./usePlaybackSpeedHold');
 const { default: useStatistics } = require('./useStatistics');
+const { default: useSkipIntro } = require('./useSkipIntro');
 const useVideo = require('./useVideo');
 const { default: useAudio } = require('./useAudio');
 const { default: useSubtitles } = require('./useSubtitles');
@@ -359,6 +361,17 @@ const Player = () => {
         onSeek: commitSeek,
         setSeeking,
     });
+    const skipIntro = useSkipIntro({
+        seriesId: livePlayback ? null : id ?? null,
+        seriesInfo: player.seriesInfo,
+        time: video.state.time,
+        duration: video.state.duration,
+        onSkip: commitSeek,
+    });
+    const skipIntroButtonVisible = skipIntro.active && !skipIntro.autoSkip && !menusOpen && !casting;
+    const showSkipIntroToast = React.useCallback((message, type = 'success') => {
+        toast.show({ type, title: message, timeout: 3000 });
+    }, []);
     const onKeyboardSeekRequested = React.useCallback((offset) => {
         if (!canSeek) {
             return;
@@ -833,6 +846,30 @@ const Player = () => {
         onKeyboardSeekRequested(-seekDuration);
     }, [settings.seekShortTimeDuration, settings.seekTimeDuration, onKeyboardSeekRequested]), !menusOpen && canSeek);
 
+    useShortcut('skipIntro', skipIntro.skip, skipIntro.active && canSeek);
+
+    useShortcut('markIntro', React.useCallback((combo) => {
+        if (combo === 0) {
+            skipIntro.markStart() && showSkipIntroToast(t('PLAYER_SKIP_INTRO_START_MARKED'), 'info');
+        } else if (!skipIntro.marking) {
+            showSkipIntroToast(t('PLAYER_SKIP_INTRO_NEEDS_START'), 'error');
+        } else if (skipIntro.markEnd() !== null) {
+            showSkipIntroToast(t('PLAYER_SKIP_INTRO_SAVED'));
+        } else {
+            showSkipIntroToast(t('PLAYER_SKIP_INTRO_INVALID'), 'error');
+        }
+    }, [skipIntro.markStart, skipIntro.markEnd, skipIntro.marking, showSkipIntroToast]), !menusOpen && canSeek);
+
+    useShortcut('skipIntroOptions', React.useCallback((combo) => {
+        if (combo === 0) {
+            skipIntro.setAutoSkip(!skipIntro.autoSkip);
+            showSkipIntroToast(t(skipIntro.autoSkip ? 'PLAYER_SKIP_INTRO_AUTO_OFF' : 'PLAYER_SKIP_INTRO_AUTO_ON'), 'info');
+        } else {
+            skipIntro.clear();
+            showSkipIntroToast(t('PLAYER_SKIP_INTRO_CLEARED'), 'info');
+        }
+    }, [skipIntro.autoSkip, skipIntro.setAutoSkip, skipIntro.clear, showSkipIntroToast]), !menusOpen);
+
     useShortcut('mute', React.useCallback(() => {
         video.state.muted === true ? onUnmuteRequested() : onMuteRequested();
     }, [onMuteRequested, onUnmuteRequested, video.state.muted]), !menusOpen);
@@ -1206,6 +1243,15 @@ const Player = () => {
                 videoState={video.state}
                 disabled={subtitlesMenuOpen || speedMenuOpen}
             />
+            {
+                skipIntroButtonVisible ?
+                    <SkipIntroButton
+                        className={classnames(styles['layer'], styles['skip-intro-layer'])}
+                        onClick={skipIntro.skip}
+                    />
+                    :
+                    null
+            }
             {
                 nextVideoPopupOpen ?
                     <NextVideoPopup

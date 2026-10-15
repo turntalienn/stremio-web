@@ -65,6 +65,21 @@
                 "combos": [["ArrowUp"], ["ArrowDown"]]
             },
             {
+                "name": "skipIntro",
+                "label": "SETTINGS_SHORTCUT_SKIP_INTRO",
+                "combos": [["Shift", "S"]]
+            },
+            {
+                "name": "markIntro",
+                "label": "SETTINGS_SHORTCUT_MARK_INTRO",
+                "combos": [["Shift", "I"], ["Shift", "O"]]
+            },
+            {
+                "name": "skipIntroOptions",
+                "label": "SETTINGS_SHORTCUT_SKIP_INTRO_OPTIONS",
+                "combos": [["Shift", "A"], ["Shift", "X"]]
+            },
+            {
                 "name": "mute",
                 "label": "SETTINGS_SHORTCUT_MUTE",
                 "combos": [["M"]]
