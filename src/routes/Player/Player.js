@@ -10,7 +10,7 @@ const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
 const { useCore } = require('stremio/core');
 const { useServices, useGamepad } = require('stremio/services');
 const { useContentGamepadNavigation } = require('stremio/services/GamepadNavigation');
-const { useSettings, useProfile, useFullscreen, useBinaryState, useToast, useStreamingServer, withCoreSuspender, usePlatform, useShortcut, getKeyboardShortcutKey, getKeyboardShortcutKeys, useDiscord, EMPTY_DISCORD_TIMESTAMPS, getPlaybackDiscordActivity } = require('stremio/common');
+const { useSettings, useProfile, useFullscreen, useBinaryState, useToast, useStreamingServer, withCoreSuspender, usePlatform, useShortcut, getKeyboardShortcutKey, getKeyboardShortcutKeys, useDiscord, EMPTY_DISCORD_TIMESTAMPS, getPlaybackDiscordActivity, useDownloads, createDownloadRequest } = require('stremio/common');
 const { EPG_PLAYER_NOW_REFRESH_INTERVAL, getEpgTimeRange, useLiveRefresh } = require('stremio/common/EPG');
 const { default: toPath } = require('stremio-router/toPath');
 const { useGoBack } = require('stremio-router');
@@ -328,6 +328,43 @@ const Player = () => {
         onSeek: commitSeek,
         setSeeking,
     });
+    const downloads = useDownloads();
+    const offlineDownloadRequest = React.useMemo(() => {
+        const selectedStream = player.selected?.stream ?? null;
+        const url = selectedStream?.deepLinks?.externalPlayer?.download ?? selectedStream?.deepLinks?.externalPlayer?.streaming ?? null;
+        if (!downloads.available || isEpg || metaItemContent === null || typeof url !== 'string' ||
+            (typeof selectedStream?.url === 'string' && selectedStream.url.startsWith('file:'))) {
+            return null;
+        }
+
+        const currentVideoId = videoId ?? metaItemContent.id;
+        const currentVideo = metaItemContent.videos?.find((video) => video.id === currentVideoId) ?? null;
+        return createDownloadRequest(url, {
+            type: metaItemContent.type,
+            metaId: metaItemContent.id,
+            videoId: currentVideoId,
+            name: metaItemContent.name,
+            poster: metaItemContent.poster,
+            season: currentVideo?.season ?? player.seriesInfo?.season ?? null,
+            episode: currentVideo?.episode ?? player.seriesInfo?.episode ?? null,
+            episodeTitle: currentVideo?.title || null,
+        }, window.location.hash.split('?')[0]);
+    }, [downloads.available, isEpg, metaItemContent, player.selected, player.seriesInfo, videoId]);
+    const onDownloadForOffline = React.useCallback(() => {
+        if (offlineDownloadRequest === null) {
+            return;
+        }
+
+        const existing = downloads.get(offlineDownloadRequest.id);
+        if (existing?.state !== 'completed') {
+            downloads.start(offlineDownloadRequest);
+        }
+        toast.show({
+            type: existing?.state === 'completed' ? 'info' : 'success',
+            title: t(existing?.state === 'completed' ? 'DOWNLOADS_ALREADY_DOWNLOADED' : 'DOWNLOADS_STARTED'),
+            timeout: 3000
+        });
+    }, [offlineDownloadRequest, downloads.get, downloads.start]);
     const skipIntro = useSkipIntro({
         seriesId: livePlayback ? null : id ?? null,
         seriesInfo: player.seriesInfo,
@@ -1064,6 +1101,7 @@ const Player = () => {
                     playbackDevices={playbackDevices}
                     extraSubtitlesTracks={extraSubtitleTracks}
                     selectedExtraSubtitlesTrackId={selectedExtraSubtitleTrackId}
+                    onDownloadForOffline={offlineDownloadRequest !== null ? onDownloadForOffline : null}
                 />
             </ContextMenu>
             <HorizontalNavBar
@@ -1205,6 +1243,7 @@ const Player = () => {
                     playbackDevices={playbackDevices}
                     extraSubtitlesTracks={extraSubtitleTracks}
                     selectedExtraSubtitlesTrackId={selectedExtraSubtitleTrackId}
+                    onDownloadForOffline={offlineDownloadRequest !== null ? onDownloadForOffline : null}
                 />
             </Transition>
         </div>

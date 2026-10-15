@@ -4,6 +4,7 @@ import React, { memo } from 'react';
 import classnames from 'classnames';
 import { VerticalNavBar, HorizontalNavBar } from 'stremio/components/NavBar';
 import { useContentGamepadNavigation, useVerticalNavGamepadNavigation } from 'stremio/services/GamepadNavigation';
+import { useDownloads } from 'stremio/common/Downloads';
 import styles from './MainNavBars.less';
 
 const TABS = [
@@ -15,6 +16,9 @@ const TABS = [
     { id: 'settings', label: 'SETTINGS', icon: 'settings', href: '/settings' },
 ];
 
+const DOWNLOADS_TAB = { id: 'downloads', label: 'DOWNLOADS', icon: 'download', href: '/downloads' };
+const TABS_WITH_DOWNLOADS = [...TABS.slice(0, 4), DOWNLOADS_TAB, ...TABS.slice(4)];
+
 type Props = {
     className: string,
     route?: string,
@@ -25,6 +29,7 @@ type Props = {
 const MainNavBars = memo(({ className, route, query, children }: Props) => {
     const navRef = React.useRef(null);
     const contentRef = React.useRef(null);
+    const downloads = useDownloads();
 
     const navRoute = route === 'continue_watching' ? 'library' : (route ?? '');
     useContentGamepadNavigation(contentRef, navRoute);
@@ -45,7 +50,7 @@ const MainNavBars = memo(({ className, route, query, children }: Props) => {
                 ref={navRef}
                 className={styles['vertical-nav-bar']}
                 selected={route}
-                tabs={TABS}
+                tabs={downloads.available ? TABS_WITH_DOWNLOADS : TABS}
             />
             <div ref={contentRef} className={styles['nav-content-container']}>{children}</div>
         </div>

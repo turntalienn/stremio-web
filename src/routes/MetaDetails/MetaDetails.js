@@ -62,6 +62,22 @@ const MetaDetails = () => {
             :
             null;
     }, [metaDetails.metaItem, streamPath]);
+    const downloadInfo = React.useMemo(() => {
+        if (readyMeta === null || streamPath === null || isLiveMeta) {
+            return null;
+        }
+
+        return {
+            type: readyMeta.type,
+            metaId: readyMeta.id,
+            videoId: streamPath.id,
+            name: readyMeta.name,
+            poster: readyMeta.poster,
+            season: video?.season ?? null,
+            episode: video?.episode ?? null,
+            episodeTitle: video?.title || null,
+        };
+    }, [readyMeta, streamPath, isLiveMeta, video]);
     const externalPlayerCallbackCanMarkWatched = React.useMemo(() => {
         return typeof video?.id === 'string' &&
             metaDetails.libraryItem?.state?.video_id === video.id &&
@@ -253,6 +269,7 @@ const MetaDetails = () => {
                             streams={metaDetails.streams}
                             video={video}
                             type={streamPath.type}
+                            downloadInfo={downloadInfo}
                             externalPlayerCallbackCanMarkWatched={externalPlayerCallbackCanMarkWatched}
                             onEpisodeSearch={handleEpisodeSearch}
                         />

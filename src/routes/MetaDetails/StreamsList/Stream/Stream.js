@@ -6,19 +6,20 @@ const classnames = require('classnames');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { t } = require('i18next');
 const { useCore } = require('stremio/core');
-const { useProfile, usePlatform, useToast, useBinaryState } = require('stremio/common');
+const { useProfile, usePlatform, useToast, useBinaryState, useDownloads, createDownloadRequest, getDownloadId } = require('stremio/common');
 const { Button, Image, Popup } = require('stremio/components');
 const ActionButton = require('stremio/components/MetaPreview/ActionButton');
 const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
 const StreamPlaceholder = require('./StreamPlaceholder');
 const styles = require('./styles');
 
-const Stream = ({ className = '', compact = false, isEpg = false, videoId = undefined, videoReleased = undefined, addonName, name, description, thumbnail = undefined, progress, deepLinks, externalPlayerCallbackCanMarkWatched, ...props }) => {
+const Stream = ({ className = '', compact = false, isEpg = false, videoId = undefined, videoReleased = undefined, addonName, name, description, thumbnail = undefined, progress, deepLinks, downloadInfo = null, externalPlayerCallbackCanMarkWatched, ...props }) => {
     const profile = useProfile();
     const toast = useToast();
     const platform = usePlatform();
     const core = useCore();
     const routeFocused = useRouteFocused();
+    const downloads = useDownloads();
 
     const [menuOpen, openMenu, closeMenu, toggleMenu] = useBinaryState(false);
 
@@ -180,6 +181,33 @@ const Stream = ({ className = '', compact = false, isEpg = false, videoId = unde
         }
     }, [downloadLink]);
 
+    const offlineDownloadUrl = downloadLink || streamLink;
+    const canDownloadOffline = downloads.available && !isEpg && downloadInfo !== null && typeof offlineDownloadUrl === 'string';
+    const existingDownload = canDownloadOffline ? downloads.get(getDownloadId(downloadInfo)) : null;
+    const downloadForOffline = React.useCallback((event) => {
+        event.preventDefault();
+        closeMenu();
+        if (!canDownloadOffline) {
+            return;
+        }
+
+        if (existingDownload?.state === 'completed') {
+            toast.show({
+                type: 'info',
+                title: t('DOWNLOADS_ALREADY_DOWNLOADED'),
+                timeout: 4000
+            });
+            return;
+        }
+
+        downloads.start(createDownloadRequest(offlineDownloadUrl, downloadInfo, deepLinks?.player));
+        toast.show({
+            type: 'success',
+            title: t('DOWNLOADS_STARTED'),
+            timeout: 4000
+        });
+    }, [canDownloadOffline, existingDownload, offlineDownloadUrl, downloadInfo, deepLinks, downloads.start]);
+
     const copyStreamLink = React.useCallback((event) => {
         event.preventDefault();
         closeMenu();
@@ -273,6 +301,13 @@ const Stream = ({ className = '', compact = false, isEpg = false, videoId = unde
                         </Button>
                 }
                 {
+                    canDownloadOffline &&
+                        <Button className={styles['context-menu-option-container']} title={t('DOWNLOADS_DOWNLOAD_FOR_OFFLINE')} onClick={downloadForOffline}>
+                            <Icon className={styles['menu-icon']} name={'download'} />
+                            <div className={styles['context-menu-option-label']}>{t('DOWNLOADS_DOWNLOAD_FOR_OFFLINE')}</div>
+                        </Button>
+                }
+                {
                     !isEpg && downloadLink &&
                         <Button className={styles['context-menu-option-container']} title={t('CTX_DOWNLOAD_VIDEO')} onClick={copyDownloadLink}>
                             <Icon className={styles['menu-icon']} name={'download'} />
@@ -281,7 +316,7 @@ const Stream = ({ className = '', compact = false, isEpg = false, videoId = unde
                 }
             </div>
         );
-    }, [copyStreamLink, onClick, isEpg, href, target, download]);
+    }, [copyStreamLink, onClick, isEpg, href, target, download, canDownloadOffline, downloadForOffline]);
 
     React.useEffect(() => {
         if (!routeFocused) {
@@ -336,6 +371,7 @@ Stream.propTypes = {
             })
         })
     }),
+    downloadInfo: PropTypes.object,
     externalPlayerCallbackCanMarkWatched: PropTypes.bool,
     onClick: PropTypes.func
 };

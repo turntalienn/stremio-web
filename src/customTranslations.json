@@ -9,5 +9,22 @@
     "PLAYER_SKIP_INTRO_AUTO_OFF": "Intros will no longer be skipped automatically.",
     "SETTINGS_SHORTCUT_SKIP_INTRO": "Skip intro",
     "SETTINGS_SHORTCUT_MARK_INTRO": "Mark intro start / end",
-    "SETTINGS_SHORTCUT_SKIP_INTRO_OPTIONS": "Toggle auto skip / forget saved intro"
+    "SETTINGS_SHORTCUT_SKIP_INTRO_OPTIONS": "Toggle auto skip / forget saved intro",
+    "DOWNLOADS": "Downloads",
+    "DOWNLOADS_DOWNLOAD_FOR_OFFLINE": "Download for offline",
+    "DOWNLOADS_STARTED": "Download started. Find it in Downloads.",
+    "DOWNLOADS_ALREADY_DOWNLOADED": "This episode is already downloaded.",
+    "DOWNLOADS_EMPTY": "Nothing downloaded yet. Right-click a stream and choose Download for offline.",
+    "DOWNLOADS_UNAVAILABLE": "Downloads work in the Stremio desktop app for Linux.",
+    "DOWNLOADS_STATE_QUEUED": "Waiting to start",
+    "DOWNLOADS_STATE_PAUSED": "Paused",
+    "DOWNLOADS_STATE_FAILED": "Failed",
+    "DOWNLOADS_STATE_COMPLETED": "Downloaded",
+    "DOWNLOADS_PLAY": "Play",
+    "DOWNLOADS_PAUSE": "Pause",
+    "DOWNLOADS_RESUME": "Resume",
+    "DOWNLOADS_REMOVE": "Delete",
+    "DOWNLOADS_REMOVE_CONFIRM": "Delete this download from your computer?",
+    "DOWNLOADS_PLAY_FAILED": "Could not play this download.",
+    "PLAYER_DOWNLOAD_EPISODE": "Download for offline"
 }

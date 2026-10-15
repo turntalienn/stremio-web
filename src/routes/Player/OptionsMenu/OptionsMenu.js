@@ -9,7 +9,7 @@ const { default: usePlayOnDevice } = require('../usePlayOnDevice');
 const Option = require('./Option');
 const styles = require('./styles');
 
-const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId }, ref) => {
+const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId, onDownloadForOffline }, ref) => {
     const { t } = useTranslation();
     const platform = usePlatform();
     const toast = useToast();
@@ -139,6 +139,17 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
                     null
             }
             {
+                typeof onDownloadForOffline === 'function' ?
+                    <Option
+                        icon={'download'}
+                        label={t('PLAYER_DOWNLOAD_EPISODE')}
+                        disabled={stream === null}
+                        onClick={onDownloadForOffline}
+                    />
+                    :
+                    null
+            }
+            {
                 streamingUrl && externalDevices.map(({ id, name }) => (
                     <Option
                         key={id}
@@ -160,6 +171,7 @@ OptionsMenu.propTypes = {
     playbackDevices: PropTypes.array,
     extraSubtitlesTracks: PropTypes.array,
     selectedExtraSubtitlesTrackId: PropTypes.string,
+    onDownloadForOffline: PropTypes.func,
 };
 
 module.exports = OptionsMenu;

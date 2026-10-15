@@ -61,6 +61,7 @@ const useShell = (): Shell => {
         nativeAssSubtitles: false,
         cacheDirectoryPicker: false,
         nativeInterfaceScale: false,
+        downloads: false,
     });
 
     useEffect(() => {
@@ -109,6 +110,7 @@ const useShell = (): Shell => {
                         nativeAssSubtitles: shellProperties.nativeAssSubtitles === 'true',
                         cacheDirectoryPicker: shellProperties.cacheDirectoryPicker === 'true',
                         nativeInterfaceScale: shellProperties.nativeInterfaceScale === 'true',
+                        downloads: shellProperties.downloads === 'true',
                     });
                 }
 
