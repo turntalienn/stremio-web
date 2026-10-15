@@ -1,0 +1,13 @@
+{
+    "PLAYER_SKIP_INTRO": "Skip Intro",
+    "PLAYER_SKIP_INTRO_START_MARKED": "Intro start marked. Press Shift + O when the intro ends.",
+    "PLAYER_SKIP_INTRO_SAVED": "Intro saved for this show. Skip Intro will appear on every episode.",
+    "PLAYER_SKIP_INTRO_INVALID": "That intro was too short or too long, so it was not saved.",
+    "PLAYER_SKIP_INTRO_NEEDS_START": "Press Shift + I at the start of the intro first.",
+    "PLAYER_SKIP_INTRO_CLEARED": "Saved intro removed for this show.",
+    "PLAYER_SKIP_INTRO_AUTO_ON": "Intros will now be skipped automatically.",
+    "PLAYER_SKIP_INTRO_AUTO_OFF": "Intros will no longer be skipped automatically.",
+    "SETTINGS_SHORTCUT_SKIP_INTRO": "Skip intro",
+    "SETTINGS_SHORTCUT_MARK_INTRO": "Mark intro start / end",
+    "SETTINGS_SHORTCUT_SKIP_INTRO_OPTIONS": "Toggle auto skip / forget saved intro"
+}
