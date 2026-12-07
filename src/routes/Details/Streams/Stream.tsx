@@ -74,7 +74,7 @@ const Stream = ({ className, stream, playerType, downloadsEnabled, streamingServ
             return;
         }
 
-        if (offlineDownloads.get(getDownloadId(downloadInfo))?.state === 'completed') {
+        if (offlineDownloads.get(getDownloadId({ metaId: downloadInfo.metaId, videoId: downloadInfo.videoId ?? null }))?.state === 'completed') {
             toast.show({ type: 'info', title: t('DOWNLOADS_ALREADY_DOWNLOADED'), timeout: 4000 });
             return;
         }
