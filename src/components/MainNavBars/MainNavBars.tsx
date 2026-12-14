@@ -22,6 +22,7 @@ type Props = {
 const ALL_TABS = [
     { id: 'board', label: 'Board', icon: 'home', href: '/' },
     { id: 'discover', label: 'Discover', icon: 'discover', href: '/discover' },
+    { id: 'explore', label: 'Explore', icon: 'filters', href: '/explore' },
     { id: 'library', label: 'Library', icon: 'library', href: '/library' },
     { id: 'calendar', label: 'Calendar', icon: 'calendar', href: '/calendar' },
     { id: 'addons', label: 'ADDONS', icon: 'addons', href: '/addons' },
@@ -48,7 +49,7 @@ const MainNavBars = memo(({ className, route, query, children, backButton = fals
             lastShowAddonsTab = !(profilesAvailable && canManageAddons === false);
         }
         const base: readonly { id: string, label: string, icon: string, href: string }[] = lastShowAddonsTab ? TABS_WITH_ADDONS : TABS_WITHOUT_ADDONS;
-        return downloads.available ? [...base.slice(0, 4), DOWNLOADS_TAB, ...base.slice(4)] : base;
+        return downloads.available ? [...base.slice(0, 5), DOWNLOADS_TAB, ...base.slice(5)] : base;
     }, [profilesAvailable, canManageAddons, children, downloads.available]);
 
     const navRoute = route === 'continue_watching' ? 'library' : (route ?? '');

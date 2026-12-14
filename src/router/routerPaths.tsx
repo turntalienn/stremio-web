@@ -30,6 +30,12 @@ export default [
         element: <routes.Calendar />,
     },
     {
+        id: 'explore',
+        path: '/explore',
+        view: 1,
+        element: <routes.Explore />,
+    },
+    {
         id: 'offline-downloads',
         path: '/offline-downloads',
         view: 1,

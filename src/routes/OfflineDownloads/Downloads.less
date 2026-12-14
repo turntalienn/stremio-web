@@ -16,12 +16,12 @@
             flex: none;
             font-size: 1.75rem;
             font-weight: 600;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
 
         .message {
             font-size: 1.1rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             opacity: 0.6;
         }
 
@@ -38,7 +38,7 @@
             gap: 1rem;
             padding: 0.75rem;
             border-radius: var(--border-radius);
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
 
             .poster-container {
                 flex: none;
@@ -48,7 +48,7 @@
                 align-items: center;
                 justify-content: center;
                 border-radius: calc(var(--border-radius) / 2);
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
                 overflow: hidden;
 
                 .poster {
@@ -60,7 +60,7 @@
                 .poster-placeholder {
                     width: 2rem;
                     height: 2rem;
-                    color: var(--primary-foreground-color);
+                    color: var(--foreground-color-primary);
                     opacity: 0.4;
                 }
             }
@@ -75,7 +75,7 @@
                 .title {
                     font-size: 1.1rem;
                     font-weight: 500;
-                    color: var(--primary-foreground-color);
+                    color: var(--foreground-color-primary);
                     white-space: nowrap;
                     overflow: hidden;
                     text-overflow: ellipsis;
@@ -83,7 +83,7 @@
 
                 .status {
                     font-size: 0.95rem;
-                    color: var(--primary-foreground-color);
+                    color: var(--foreground-color-primary);
                     opacity: 0.6;
                     white-space: nowrap;
                     overflow: hidden;
@@ -93,19 +93,19 @@
                 .progress-bar {
                     height: 0.3rem;
                     border-radius: 0.15rem;
-                    background-color: var(--overlay-color);
+                    background-color: var(--surface-background-color);
                     overflow: hidden;
 
                     .progress {
                         height: 100%;
-                        background-color: var(--primary-accent-color);
+                        background-color: var(--accent-color);
                         transition: width 0.3s ease-out;
                     }
                 }
             }
 
             &.failed .info .status {
-                color: var(--color-danger, #ff6b6b);
+                color: var(--danger-color);
                 opacity: 1;
             }
 
@@ -122,20 +122,20 @@
                     align-items: center;
                     justify-content: center;
                     border-radius: 50%;
-                    background-color: var(--overlay-color);
+                    background-color: var(--surface-background-color);
 
                     .icon {
                         width: 1.3rem;
                         height: 1.3rem;
-                        color: var(--primary-foreground-color);
+                        color: var(--foreground-color-primary);
                     }
 
                     &.primary {
-                        background-color: var(--primary-accent-color);
+                        background-color: var(--accent-color);
                     }
 
                     &:hover, &:focus {
-                        outline: var(--focus-outline-size, 2px) solid var(--primary-foreground-color);
+                        outline: var(--focus-outline-size, 2px) solid var(--foreground-color-primary);
                     }
                 }
             }

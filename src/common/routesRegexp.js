@@ -21,6 +21,10 @@ const routesRegexp = {
         regexp: /^\/calendar(?:\/([^/]*)\/([^/]*))?$/,
         urlParamsNames: ['year', 'month']
     },
+    explore: {
+        regexp: /^\/explore$/,
+        urlParamsNames: []
+    },
     offlineDownloads: {
         regexp: /^\/offline-downloads$/,
         urlParamsNames: []
